@@ -1,0 +1,87 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build demo site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout EFX engine
+        uses: actions/checkout@v4
+        with:
+          repository: mode777/efx
+          ref: v0.7.0
+          path: efx
+
+      - name: Setup Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '3.1.64'
+
+      - name: Build EFX web player
+        run: |
+          set -euo pipefail
+          cd efx
+          emcmake cmake -B build-web -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-web --target player_web -j2
+          for f in player_web.js player_web.wasm player_web.data; do
+            test -f "build-web/$f" || { echo "missing efx/build-web/$f" >&2; exit 1; }
+          done
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build demo and Pages site
+        run: EFX_WEB_BUILD=efx/build-web npm run build:site
+
+      - name: Verify Pages output
+        run: |
+          set -euo pipefail
+          for f in _site/index.html _site/runner.html \
+                   _site/player/player_web.js _site/player/player_web.wasm \
+                   _site/player/player_web.data _site/demo-assets.zip; do
+            test -f "$f" || { echo "missing $f" >&2; exit 1; }
+          done
+          unzip -l _site/demo-assets.zip | grep -q 'main.js'
+          unzip -l _site/demo-assets.zip | grep -q 'efx-ui.js'
+          unzip -l _site/demo-assets.zip | grep -q 'fonts/ChakraPetch-Regular.ttf'
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: deploy GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

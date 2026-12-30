@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>efx-ui — immediate-mode UI for EFX</title>
+    <meta
+      name="description"
+      content="An immediate-mode UI kit for the EFX engine: buttons, text fields, lists, panels, sliders, drag, modals, and toasts without a DOM."
+    />
+    <style>
+      :root {
+        --bg: #080c12;
+        --panel: #0f1722;
+        --panel-2: #121c28;
+        --line: rgba(148, 174, 201, 0.16);
+        --line-strong: rgba(148, 174, 201, 0.3);
+        --text: #e8eef5;
+        --muted: #8fa0b3;
+        --dim: #64768a;
+        --accent: #56d6c9;
+        --accent-2: #7aa2ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--bg);
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        background:
+          radial-gradient(900px 500px at 50% -10%, rgba(86, 214, 201, 0.12), transparent 70%),
+          var(--bg);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        line-height: 1.55;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--text);
+        font-size: 18px;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: var(--accent);
+        color: #061016;
+        font: 700 14px ui-monospace, monospace;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        font-size: 14px;
+      }
+      nav a {
+        color: var(--muted);
+      }
+      nav a:hover {
+        color: var(--text);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 40px;
+        align-items: center;
+        padding: 48px 0 28px;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 58px);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        margin: 0 0 18px;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 18px;
+        max-width: 54ch;
+        margin: 0 0 26px;
+      }
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 8px;
+        border: 1px solid var(--line-strong);
+        color: var(--text);
+        font-weight: 600;
+        font-size: 14px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .btn:hover {
+        text-decoration: none;
+        border-color: var(--accent);
+      }
+      .btn.primary {
+        background: rgba(86, 214, 201, 0.14);
+        border-color: rgba(86, 214, 201, 0.45);
+        color: var(--accent);
+      }
+      .demo-card {
+        background: var(--panel);
+        border: 1px solid var(--line-strong);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      }
+      .demo-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--muted);
+        font: 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+      .dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--line-strong);
+      }
+      .dots i:first-child {
+        background: var(--accent);
+      }
+      iframe {
+        display: block;
+        width: 100%;
+        height: 430px;
+        border: 0;
+        background: var(--bg);
+      }
+      .hint {
+        padding: 10px 14px;
+        border-top: 1px solid var(--line);
+        color: var(--dim);
+        font-size: 12px;
+      }
+      section {
+        padding: 34px 0;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.01em;
+        margin: 0 0 18px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .feature {
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .feature h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+      }
+      .feature p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .links {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .link-card {
+        display: block;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+        color: var(--text);
+      }
+      .link-card:hover {
+        border-color: var(--accent);
+        text-decoration: none;
+      }
+      .link-card strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .link-card span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 24px;
+        padding: 24px 0 40px;
+        color: var(--dim);
+        font-size: 13px;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.92em;
+        color: var(--accent);
+      }
+      @media (max-width: 880px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding-top: 28px;
+        }
+        .grid,
+        .links {
+          grid-template-columns: 1fr;
+        }
+        iframe {
+          height: 380px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="./">
+          <span class="mark">UI</span>
+          efx-ui
+        </a>
+        <nav>
+          <a href="https://github.com/mode777/efx-ui">GitHub</a>
+          <a href="https://github.com/mode777/efx-ui/blob/main/docs/getting-started.md">Getting started</a>
+          <a href="https://github.com/mode777/efx-ui/blob/main/docs/guide.md">Guide</a>
+          <a href="https://github.com/mode777/efx-ui/blob/main/docs/api.md">API</a>
+        </nav>
+      </header>
+
+      <main>
+        <div class="hero">
+          <div>
+            <div class="eyebrow">Immediate-mode UI kit for EFX</div>
+            <h1>Widgets for EFX,<br /><span>without a DOM.</span></h1>
+            <p class="lead">
+              Buttons, text fields, scrolling lists, panels, sliders, drag surfaces,
+              modals, and toasts drawn with EFX 2D primitives. Pure TypeScript,
+              CommonJS, and a single drop-in bundle.
+            </p>
+            <div class="cta">
+              <a class="btn primary" href="https://github.com/mode777/efx-ui">View on GitHub</a>
+              <a class="btn" href="https://github.com/mode777/efx-ui/blob/main/docs/getting-started.md">Read the docs</a>
+              <a class="btn" href="https://github.com/mode777/efx-ui/blob/main/dist/efx-ui.js">Download bundle</a>
+            </div>
+          </div>
+
+          <div class="demo-card">
+            <div class="demo-bar">
+              <span>live demo · efx-ui.js</span>
+              <span class="dots"><i></i><i></i><i></i></span>
+            </div>
+            <iframe
+              src="runner.html"
+              title="efx-ui live demo running on the EFX web player"
+              allow="autoplay"
+              loading="eager"
+            ></iframe>
+            <div class="hint">Click inside the demo to focus. Runs on the EFX v0.7 web player (WebGL 2).</div>
+          </div>
+        </div>
+
+        <section>
+          <h2>What is in the kit</h2>
+          <div class="grid">
+            <div class="feature">
+              <h3>Immediate mode</h3>
+              <p>Draw and hit-test the same rectangles. Only focus, active IDs, scroll offsets, drag capture, and layers are retained.</p>
+            </div>
+            <div class="feature">
+              <h3>One-file drop-in</h3>
+              <p><code>dist/efx-ui.js</code> is a ~39 KB CommonJS bundle with no runtime dependencies beyond the EFX API.</p>
+            </div>
+            <div class="feature">
+              <h3>DPI-aware text</h3>
+              <p>Fonts bake at device density and draw at <code>1 / dpiScale</code> while layout stays in logical pixels.</p>
+            </div>
+            <div class="feature">
+              <h3>Containers</h3>
+              <p>Scroll views own offsets, wheel input, clipping, scrollbars, and fixed-height virtualization.</p>
+            </div>
+            <div class="feature">
+              <h3>Layers &amp; overlays</h3>
+              <p>Modals, loading cards, and non-blocking toasts use explicit input layers instead of a global enabled flag.</p>
+            </div>
+            <div class="feature">
+              <h3>Tested in Node</h3>
+              <p>84 unit tests run against a fake EFX backend, covering input, focus, clipping, text, and every widget.</p>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Documentation</h2>
+          <div class="links">
+            <a class="link-card" href="https://github.com/mode777/efx-ui/blob/main/docs/getting-started.md">
+              <strong>Getting started</strong>
+              <span>Resource-root setup, the single-file bundle, fonts, and the demo.</span>
+            </a>
+            <a class="link-card" href="https://github.com/mode777/efx-ui/blob/main/docs/guide.md">
+              <strong>Guide</strong>
+              <span>Frame model, focus, text input, layers, layout, widgets, and patterns.</span>
+            </a>
+            <a class="link-card" href="https://github.com/mode777/efx-ui/blob/main/docs/api.md">
+              <strong>API reference</strong>
+              <span>Every exported symbol, grouped by module, with signatures.</span>
+            </a>
+            <a class="link-card" href="https://github.com/mode777/efx-ui/blob/main/docs/architecture.md">
+              <strong>Architecture</strong>
+              <span>Module map, state ownership, build outputs, and testing strategy.</span>
+            </a>
+            <a class="link-card" href="https://github.com/mode777/efx-ui/blob/main/docs/limitations.md">
+              <strong>Limitations</strong>
+              <span>What is intentionally out of scope for v0.1.</span>
+            </a>
+            <a class="link-card" href="https://github.com/mode777/efx">
+              <strong>EFX engine</strong>
+              <span>The engine, player, and API this kit is built on.</span>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        MIT licensed · Chakra Petch font under SIL OFL 1.1 · Demo runs on the EFX web player built from
+        <a href="https://github.com/mode777/efx">mode777/efx</a> v0.7.0.
+      </footer>
+    </div>
+  </body>
+</html>

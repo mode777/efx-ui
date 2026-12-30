@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>efx-ui demo runner</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #080c12;
+        overflow: hidden;
+        color: #e8eef5;
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+      #canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        outline: none;
+        background: #080c12;
+      }
+      #error {
+        display: none;
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        padding: 12px 14px;
+        background: #2a1218;
+        border: 1px solid #ff7b86;
+        border-radius: 8px;
+        color: #ffd9de;
+        font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre-wrap;
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" tabindex="-1"></canvas>
+    <div id="error" role="alert"></div>
+    <script>
+      (function () {
+        var errorEl = document.getElementById('error');
+        function showError(message) {
+          errorEl.style.display = 'block';
+          errorEl.textContent += (errorEl.textContent ? '\n' : '') + message;
+        }
+        window.addEventListener('error', function (ev) {
+          showError(ev.message || 'script error');
+        });
+        window.addEventListener('unhandledrejection', function (ev) {
+          var reason = ev.reason;
+          showError((reason && reason.message) || String(reason));
+        });
+        var originalError = console.error;
+        console.error = function () {
+          var parts = [];
+          for (var i = 0; i < arguments.length; i += 1) {
+            var arg = arguments[i];
+            parts.push(arg && arg.message ? arg.message : String(arg));
+          }
+          showError(parts.join(' '));
+          originalError.apply(console, arguments);
+        };
+
+        var canvas = document.getElementById('canvas');
+        canvas.addEventListener('pointerdown', function () {
+          canvas.focus();
+        });
+
+        // The EFX web player reads this zip as its resource root before
+        // booting. The zip contains main.js, efx-ui.js, and fonts/.
+        globalThis.__efx_assets = 'demo-assets.zip';
+        globalThis.Module = Object.assign(globalThis.Module || {}, {
+          canvas: canvas,
+          locateFile: function (path) {
+            return './player/' + path;
+          },
+        });
+
+        var script = document.createElement('script');
+        script.src = './player/player_web.js';
+        script.onerror = function () {
+          showError('Failed to load the EFX web player.');
+        };
+        document.body.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>
