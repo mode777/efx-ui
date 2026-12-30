@@ -1,5 +1,8 @@
 # efx-ui
 
+[![pages](https://github.com/mode777/efx-ui/actions/workflows/pages.yml/badge.svg)](https://github.com/mode777/efx-ui/actions/workflows/pages.yml)
+[![license](https://img.shields.io/badge/license-MIT-56d6c9.svg)](LICENSE)
+
 An immediate-mode UI kit for the [EFX](https://github.com/mode777/efx) engine.
 It gives EFX applications buttons, text fields, scrolling lists, panels,
 sliders, drag surfaces, modals, loading cards, and toasts without a DOM, a
@@ -15,10 +18,11 @@ The demo runs in the browser on the EFX v0.7 web player via GitHub Pages:
 
 [![efx-ui Pages site](docs/site-preview.png)](https://mode777.github.io/efx-ui/)
 
-The Pages site is built by `.github/workflows/pages.yml`: it checks out EFX
-v0.7.0, builds `player_web` with Emscripten 3.1.64, packs the demo bundle and
-fonts into `demo-assets.zip`, and publishes the static site. See
-[`site-src/`](site-src/) and [`scripts/build-site.sh`](scripts/build-site.sh).
+The Pages site is built and deployed by `.github/workflows/pages.yml` on
+**every push to `main`** (and can be run manually via `workflow_dispatch`). It
+checks out EFX v0.7.0, builds `player_web` with Emscripten 3.1.64, packs the
+demo bundle and fonts into `demo-assets.zip`, and publishes the static site.
+See [`site-src/`](site-src/) and [`scripts/build-site.sh`](scripts/build-site.sh).
 
 ## Why efx-ui
 
