@@ -20,9 +20,12 @@ The demo runs in the browser on the EFX v0.7 web player via GitHub Pages:
 
 The Pages site is built and deployed by `.github/workflows/pages.yml` on
 **every push to `main`** (and can be run manually via `workflow_dispatch`). It
-checks out EFX v0.7.0, builds `player_web` with Emscripten 3.1.64, packs the
-demo bundle and fonts into `demo-assets.zip`, and publishes the static site.
-See [`site-src/`](site-src/) and [`scripts/build-site.sh`](scripts/build-site.sh).
+checks out EFX v0.7.0, applies
+[`site-src/efx-web-high-dpi.patch`](site-src/efx-web-high-dpi.patch) (enables
+Sokol's high-DPI framebuffer so the canvas backing matches `devicePixelRatio`),
+builds `player_web` with Emscripten 3.1.64, packs the demo bundle and fonts
+into `demo-assets.zip`, and publishes the static site. See
+[`site-src/`](site-src/) and [`scripts/build-site.sh`](scripts/build-site.sh).
 
 ## Why efx-ui
 
@@ -195,11 +198,14 @@ EFX_PLAYER=/path/to/efx-player npm run demo:capture   # optional: docs/demo-prev
 /path/to/efx-player demo    # run interactively
 ```
 
-To build the GitHub Pages site locally, point `EFX_WEB_BUILD` at an EFX
-`player_web` build (`player_web.js`, `player_web.wasm`, `player_web.data`):
+To build the GitHub Pages site locally, build the high-DPI EFX web player
+(requires Emscripten 3.1.64 and a local `mode777/efx` clone), then assemble the
+site:
 
 ```sh
-EFX_WEB_BUILD=/path/to/efx/build-web npm run build:site
+source /path/to/emsdk/emsdk_env.sh
+./scripts/build-efx-web.sh /path/to/efx v0.7.0 .tmp/efx-web
+EFX_WEB_BUILD=.tmp/efx-web/build npm run build:site
 npm run preview:site        # serves _site/ at http://localhost:8080
 ```
 

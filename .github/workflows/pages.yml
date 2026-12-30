@@ -36,6 +36,9 @@ jobs:
       - name: Build EFX web player
         run: |
           set -euo pipefail
+          # Enable Sokol's high-DPI framebuffer so the canvas matches
+          # devicePixelRatio on Retina/HiDPI displays.
+          patch -p1 -d efx < site-src/efx-web-high-dpi.patch
           cd efx
           emcmake cmake -B build-web -DCMAKE_BUILD_TYPE=Release
           cmake --build build-web --target player_web -j2

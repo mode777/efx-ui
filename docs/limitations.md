@@ -52,5 +52,8 @@ v0.1 deliberately keeps the surface small. These are known gaps, not bugs.
 - The GitHub Pages demo requires the EFX web player built with the pinned
   Emscripten version (3.1.64) and EFX v0.7.0. Building EFX with a newer
   Emscripten can produce a different runtime; pin the SDK as the workflow does.
+- EFX v0.7.0 does not expose Sokol's `high_dpi` flag, so the Pages build
+  applies `site-src/efx-web-high-dpi.patch` to set `d.high_dpi = true` under
+  Emscripten. Drop the patch once upstream exposes a native option.
 - Interactive 60fps profiling is not instrumented by the kit; the test suite
   and capture paths are deterministic, but frame-time profiling is manual.
