@@ -107,9 +107,8 @@ intersects them, and applies only the current intersection to
 - `esbuild` bundles `src/index.ts` to `dist/efx-ui.js` as neutral CommonJS.
 - `scripts/build-demo.sh` assembles `demo/` with the bundle, fonts, and demo
   entry.
-- `scripts/build-efx-web.sh` exports a local EFX ref, applies
-  `site-src/efx-web-high-dpi.patch` in a temporary tree, and builds
-  `player_web` without modifying the EFX checkout.
+- `scripts/build-efx-web.sh` exports a local EFX ref into a temporary tree and
+  builds `player_web` without modifying the EFX checkout.
 - `scripts/build-site.sh` assembles `_site/` for GitHub Pages, including the
   EFX web player, a zip asset root with `main.js`, `efx-ui.js`, and fonts, and
   the static landing page.

@@ -159,10 +159,10 @@ This writes `docs/demo-preview.png` at 640×480.
 ## GitHub Pages demo
 
 The repository ships a GitHub Pages workflow (`.github/workflows/pages.yml`)
-that checks out `mode777/efx` at tag `v0.7.0`, applies
-`site-src/efx-web-high-dpi.patch` so Sokol's canvas backing matches
-`devicePixelRatio`, builds `player_web` with Emscripten 3.1.64, bundles the
-demo and fonts into `demo-assets.zip`, and publishes `_site/`:
+that checks out `mode777/efx` at tag `v0.7.1` (which enables high-DPI windowed
+surfaces, so the canvas backing matches `devicePixelRatio`), builds
+`player_web` with Emscripten 3.1.64, bundles the demo and fonts into
+`demo-assets.zip`, and publishes `_site/`:
 
 - `index.html` — landing page with the live demo iframe
 - `runner.html` — loads `player/player_web.js` with `__efx_assets` pointing at
@@ -172,14 +172,13 @@ demo and fonts into `demo-assets.zip`, and publishes `_site/`:
 To reproduce locally (Emscripten 3.1.64 activated, local EFX clone available):
 
 ```sh
-./scripts/build-efx-web.sh /path/to/efx v0.7.0 .tmp/efx-web
+./scripts/build-efx-web.sh /path/to/efx v0.7.1 .tmp/efx-web
 EFX_WEB_BUILD=.tmp/efx-web/build npm run build:site
 npm run preview:site
 ```
 
-`build-efx-web.sh` exports the requested EFX ref with `git archive`, applies
-the high-DPI patch in a temporary tree, and builds `player_web` there without
-modifying your EFX checkout.
+`build-efx-web.sh` exports the requested EFX ref with `git archive` and builds
+`player_web` in a temporary tree without modifying your EFX checkout.
 
 The web runner reads `demo-assets.zip` as its EFX resource root, so the demo's
 `require('efx-ui')` and `loadFonts()` resolve inside the archive.
